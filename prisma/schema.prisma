@@ -26,6 +26,13 @@ model User {
   active         Boolean   @default(true)
   // Bumped on password or role change, which invalidates existing sessions.
   sessionVersion Int       @default(1)
+  // Only one signed-in device per user: a new sign-in replaces this and ends the older session.
+  sessionId      String?
+  // Areas this user may open. Super admins always have every area.
+  permissions    String[]  @default([])
+  // Hashes of recent passwords, so an old password cannot be reused.
+  previousHashes String[]  @default([])
+  passwordChangedAt DateTime?
   failedLogins   Int       @default(0)
   lockedUntil    DateTime?
   lastLoginAt    DateTime?
@@ -34,6 +41,23 @@ model User {
 
   statusEvents StatusEvent[]
   auditLogs    AuditLog[]
+  passwordResets PasswordReset[]
+}
+
+/// One-time "forgot password" links. Only a hash of the token is stored.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  // "email" when the link was emailed; "pending" when no email service is set up and an admin must send it.
+  delivery  String    @default("email")
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model AuditLog {

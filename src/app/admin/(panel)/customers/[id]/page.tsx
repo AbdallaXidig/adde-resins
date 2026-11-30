@@ -23,7 +23,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
     salesDocuments: { orderBy: { issueDate: "desc" } }, payments: { orderBy: { date: "desc" }, take: 20 },
   } });
   if (!c) notFound();
-  const canSell = can(user.role, "sales");
+  const canSell = can(user, "sales");
   const invoices = c.salesDocuments.filter((d) => d.kind === "INVOICE" && !["DRAFT", "VOID"].includes(d.status));
   const invoiced = invoices.reduce((s, d) => s + Number(d.total), 0);
   const paid = invoices.reduce((s, d) => s + Number(d.amountPaid), 0);

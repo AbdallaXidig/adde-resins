@@ -84,17 +84,27 @@ tests/                        Unit and integration tests
 - **Stock** is optional per product. When tracked, it is deducted when an order moves to *Confirmed* (or later) and returned if the order is cancelled. Every change is logged.
 - **Statuses:** Pending → Under Review → Quotation Sent → Confirmed → Processing → Ready for Shipment → Shipped → Delivered, or Cancelled. Each change is recorded on a timeline with the staff member's name.
 
-### Roles
+### Roles and per-person areas
 
-| Role | Access |
+A role is a starting point. On **Users & roles** the super admin can tick or untick each area for each person (for example, give one sales person Products, or take Website orders away from another).
+
+| Role | Starts with |
 |---|---|
-| **Super admin** | Everything, including users, settings and the activity log |
-| **Manager** | Catalogue, pricing, stock, website requests, customers, sales, purchases, accounting, website text, research, reports |
-| **Sales** | Dashboard, website requests, customers, quotations and invoices. Cannot record payments |
+| **Super admin** | Everything, always. Only super admins can manage users and backups |
+| **Manager** | Catalogue, pricing, stock, website requests, customers, sales, payments, purchases, accounting, website text, research, reports, deleting |
+| **Sales** | Website requests, customers, quotations and invoices. Cannot record payments |
 | **Content editor** | Products, categories, website text (no prices or finance) |
-| **Accountant** | Customers, quotations and invoices, purchases and suppliers, payments, expenses, accounts, reports |
+| **Accountant** | Customers, quotations and invoices, payments, purchases and suppliers, expenses, accounts, reports |
 
-Every admin page and server action checks the role on the server. Changing a user's role or password, or deactivating them, signs them out immediately. Five failed logins lock an account for 15 minutes.
+Extra areas you can give anyone: **Record payments**, **Delete records**, **Set prices**, **Settings**. Every admin page and server action checks the person's areas on the server.
+
+### Sign-in security
+
+- **One device at a time.** Signing in on another phone, computer or browser signs the older one out ("You were signed out" message). Super admins can also press **Sign out everywhere** for a user.
+- **Forgot password** (link under the sign-in form): the person enters their email. If email (SMTP) is set up they get a one-time link that works for 30 minutes. If not, the request appears at the top of **Users & roles** and the super admin presses **Make reset link** and sends it privately (e.g. WhatsApp).
+- **Changing a password** (My account, or a reset link) signs the person out everywhere. The old password stops working and the last 5 passwords can't be reused. Passwords need 10+ characters with letters and numbers.
+- Five failed sign-ins lock an account for 15 minutes; sign-in, reset and forgot forms are rate-limited.
+- Admin pages use a strict Content-Security-Policy with a per-request nonce, so injected scripts can't run; public pages use a policy that blocks outside scripts, frames and form posts. The session cookie is HttpOnly, Secure and SameSite=Strict.
 
 ### Sales, purchasing and accounting (admin)
 - **Customers:** website visitors are added automatically. Staff add walk-in, phone, WhatsApp and referral customers in **Customers**. Email is optional for these.

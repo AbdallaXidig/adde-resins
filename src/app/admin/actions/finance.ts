@@ -116,7 +116,7 @@ export async function quotationFromRfqAction(f: FormData) {
 }
 
 export async function deleteSalesDraft(f: FormData) {
-  const user = await requirePermission("sales");
+  const user = await requirePermission("sales", "delete");
   const id = str(f, "id", 40);
   await attempt(f, () => deleteDraftSalesDocument(id));
   await audit(user.id, "delete", "SalesDocument", id);
@@ -174,7 +174,7 @@ export async function changePurchaseStatus(f: FormData) {
 }
 
 export async function deletePurchaseDraft(f: FormData) {
-  const user = await requirePermission("purchases");
+  const user = await requirePermission("purchases", "delete");
   const id = str(f, "id", 40);
   await attempt(f, () => deleteDraftPurchase(id));
   await audit(user.id, "delete", "Purchase", id);
@@ -184,7 +184,7 @@ export async function deletePurchaseDraft(f: FormData) {
 // ---------- Payments, expenses, accounts ----------
 
 export async function recordPaymentAction(f: FormData) {
-  const user = await requirePermission("accounting");
+  const user = await requirePermission("payments");
   const parsed = paymentSchema.safeParse({
     direction: str(f, "direction") || "IN", documentId: str(f, "documentId"), purchaseId: str(f, "purchaseId"),
     customerId: str(f, "customerId"), supplierId: str(f, "supplierId"), amount: str(f, "amount"), date: str(f, "date"),
@@ -197,7 +197,7 @@ export async function recordPaymentAction(f: FormData) {
 }
 
 export async function deletePaymentAction(f: FormData) {
-  const user = await requirePermission("accounting");
+  const user = await requirePermission("payments", "delete");
   const pay = await attempt(f, () => deletePayment(str(f, "id", 40)));
   await audit(user.id, "delete", "Payment", pay.id, { number: pay.number, amount: pay.amount.toString() });
   done(str(f, "_back") || "/admin/accounting/payments", `Payment ${pay.number} deleted`);
@@ -239,7 +239,7 @@ export async function updateExpenseAction(f: FormData) {
 }
 
 export async function deleteExpenseAction(f: FormData) {
-  const user = await requirePermission("accounting");
+  const user = await requirePermission("accounting", "delete");
   const id = str(f, "id", 40);
   const e = await prisma.expense.delete({ where: { id } });
   await audit(user.id, "delete", "Expense", id, { number: e.number, amount: e.amount.toString() });

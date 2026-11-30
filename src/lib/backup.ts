@@ -2,13 +2,15 @@ import "server-only";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { ROLE_DEFAULTS } from "@/lib/permissions";
+import type { Role } from "@prisma/client";
 
 // Whole-database backup and restore, without any outside service.
 // A backup is gzip-compressed JSON of every table, in an order that respects foreign keys.
 
 const FORMAT = "adde-backup";
 const VERSION = 1;
-const SKIP = new Set(["BackupSnapshot"]); // never back up the backups
+const SKIP = new Set(["BackupSnapshot", "PasswordReset"]); // never back up the backups or reset links
 const MEDIA = "MediaFile";
 const KEEP_AUTO = 14; // daily copies kept
 const KEEP_OTHER = 10; // manual and before-restore copies kept
@@ -63,6 +65,11 @@ function decode(m: Model, row: Row): Row {
     else if (f.type === "Bytes") out[f.name] = new Uint8Array(Buffer.from((v as { $b64: string }).$b64, "base64"));
     else if (f.type === "DateTime") out[f.name] = new Date(v as string);
     else out[f.name] = v;
+  }
+  if (m.name === "User") {
+    // Nobody stays signed in through a restore, and backups from before per-person areas get their role's usual areas.
+    out.sessionId = null;
+    if (!Array.isArray(row.permissions)) out.permissions = [...(ROLE_DEFAULTS[row.role as Role] ?? ["dashboard"])];
   }
   return out;
 }

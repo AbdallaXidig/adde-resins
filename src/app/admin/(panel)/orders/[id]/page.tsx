@@ -6,6 +6,7 @@ import { resendOrderToSheet, setOrderStatus } from "../../../actions/workflow";
 import { salesDocFromOrderAction } from "../../../actions/finance";
 import { can } from "@/lib/permissions";
 import { SheetStatus } from "@/components/admin/SheetStatus";
+import { sheetConfigured } from "@/lib/sheets";
 import { localePath } from "@/lib/seo";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { ContactLinks, StatusForm, Timeline } from "@/components/admin/StatusForm";
@@ -56,7 +57,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               <a href={`${localePath(order.locale, `/quotation/${order.reference}`)}?k=${order.accessToken}`} target="_blank" rel="noopener" className="btn btn-outline mt-3 text-sm">Open document</a>
             </Panel>
           )}
-          {can(user.role, "sales") && (
+          {can(user, "sales") && (
             <Panel title="Quotation or invoice">
               {order.salesDocuments.length > 0 && <ul className="mb-3 space-y-1 text-sm">{order.salesDocuments.map((d) => <li key={d.id}><Link href={`/admin/sales/${d.id}`} className="font-mono underline">{d.number}</Link> <span className="text-muted">({d.kind === "QUOTATION" ? "quotation" : "invoice"}, {d.status.toLowerCase().replace("_", " ")})</span></li>)}</ul>}
               <p className="mb-3 text-sm text-muted">Start a formal quotation or invoice from this request, then set the final prices.</p>
@@ -68,7 +69,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               </div>
             </Panel>
           )}
-          <Panel title="Online sheet"><SheetStatus id={order.id} syncedAt={order.sheetSyncedAt} error={order.sheetError} action={resendOrderToSheet} /></Panel>
+          {sheetConfigured() && <Panel title="Online sheet"><SheetStatus id={order.id} syncedAt={order.sheetSyncedAt} error={order.sheetError} action={resendOrderToSheet} /></Panel>}
         </div>
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">

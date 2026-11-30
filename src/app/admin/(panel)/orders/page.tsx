@@ -10,7 +10,7 @@ export const metadata = { title: "Orders" };
 const PER = 25;
 
 export default async function Rfqs({ searchParams }: { searchParams: FlashParams }) {
-  await requirePermission("rfqs");
+  await requirePermission("orders");
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const status = WORKFLOW_STATUSES.includes(sp.status as WorkflowStatus) ? (sp.status as WorkflowStatus) : undefined;

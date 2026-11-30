@@ -1,4 +1,5 @@
 "use server";
+import { can } from "@/lib/permissions";
 import { revalidateTag } from "next/cache";
 import { Prisma, type Availability, type PublishStatus, type QuantityUnit } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -89,7 +90,7 @@ function uniqueError(e: unknown, f: FormData): never {
 
 export async function createProduct(f: FormData) {
   const user = await requirePermission("products");
-  const data = productData(f, user.role === "SUPER_ADMIN" || user.role === "MANAGER") as Prisma.ProductUncheckedCreateInput;
+  const data = productData(f, can(user, "pricing")) as Prisma.ProductUncheckedCreateInput;
   let id = "";
   try {
     const p = await prisma.product.create({ data: { ...data, specs: { create: parseSpecs(f) } } });
@@ -104,7 +105,7 @@ export async function createProduct(f: FormData) {
 export async function updateProduct(f: FormData) {
   const user = await requirePermission("products");
   const id = str(f, "id", 40);
-  const data = productData(f, user.role === "SUPER_ADMIN" || user.role === "MANAGER");
+  const data = productData(f, can(user, "pricing"));
   const specs = parseSpecs(f);
   try {
     await prisma.$transaction([
@@ -130,7 +131,7 @@ export async function updateProduct(f: FormData) {
 }
 
 export async function deleteProduct(f: FormData) {
-  const user = await requirePermission("products");
+  const user = await requirePermission("products", "delete");
   const id = str(f, "id", 40);
   const used = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { orderItems: true, rfqs: true } } } });
   if (!used) fail(f, "Product not found.", "/admin/products");
@@ -170,7 +171,7 @@ export async function saveCategory(f: FormData) {
 }
 
 export async function deleteCategory(f: FormData) {
-  const user = await requirePermission("categories");
+  const user = await requirePermission("categories", "delete");
   const id = str(f, "id", 40);
   const count = await prisma.product.count({ where: { categoryId: id } });
   if (count) fail(f, "Move or delete this category's products first.", "/admin/categories");
@@ -190,7 +191,7 @@ export async function updateInventory(f: FormData) {
   const tracked = bool(f, "tracked");
   const stockKg = tracked ? (num(f, "stockKg") ?? 0) : null;
   const data: Prisma.ProductUpdateInput = { availability, stockKg };
-  if (user.role === "SUPER_ADMIN" || user.role === "MANAGER") {
+  if (can(user, "pricing")) {
     data.pricePerKg = num(f, "pricePerKg");
     data.priceVisible = bool(f, "priceVisible") && num(f, "pricePerKg") !== null;
   }

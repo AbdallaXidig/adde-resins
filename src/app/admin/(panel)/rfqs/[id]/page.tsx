@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { resendRfqToSheet, setRfqStatus } from "../../../actions/workflow";
 import { SheetStatus } from "@/components/admin/SheetStatus";
+import { sheetConfigured } from "@/lib/sheets";
 import { quotationFromRfqAction } from "../../../actions/finance";
 import { can } from "@/lib/permissions";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
@@ -49,13 +50,13 @@ export default async function RfqDetail({ params, searchParams }: { params: Prom
         </div>
         <div className="space-y-6">
           <Panel title="Update status"><StatusForm id={rfq.id} status={rfq.status} adminNotes={rfq.adminNotes} action={setRfqStatus} hint="Typical flow: Under Review → Quotation Sent → Confirmed." /></Panel>
-          {can(user.role, "sales") && (
+          {can(user, "sales") && (
             <Panel title="Send a quotation">
               <p className="mb-3 text-sm text-muted">Creates a draft quotation with this product and quantity. Set the price, then send it by WhatsApp or email.</p>
               <form action={quotationFromRfqAction}><input type="hidden" name="rfqId" value={rfq.id} /><input type="hidden" name="_back" value={`/admin/rfqs/${rfq.id}`} /><button className="btn btn-primary text-sm">Create quotation</button></form>
             </Panel>
           )}
-          <Panel title="Online sheet"><SheetStatus id={rfq.id} syncedAt={rfq.sheetSyncedAt} error={rfq.sheetError} action={resendRfqToSheet} /></Panel>
+          {sheetConfigured() && <Panel title="Online sheet"><SheetStatus id={rfq.id} syncedAt={rfq.sheetSyncedAt} error={rfq.sheetError} action={resendRfqToSheet} /></Panel>}
         </div>
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">

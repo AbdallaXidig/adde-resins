@@ -3,7 +3,7 @@ import { fieldErrors, inquirySchema, orderSchema, rfqSchema, toKg } from "@/lib/
 import { formatReference } from "@/lib/references";
 import { stockAction } from "@/lib/status";
 import { deepMerge, setByPath } from "@/lib/objects";
-import { can } from "@/lib/permissions";
+import { can, cleanPermissions, ROLE_DEFAULTS } from "@/lib/permissions";
 
 const rfq = {
   name: "Amina Yusuf", email: "BUYER@Example.com", company: "Example Trading", productName: "Myrrh",
@@ -48,12 +48,17 @@ describe("Business rules", () => {
     expect(stockAction("CANCELLED", true)).toBe("release");
     expect(stockAction("CANCELLED", false)).toBeNull();
   });
-  it("enforces role permissions", () => {
-    expect(can("SALES", "orders")).toBe(true);
-    expect(can("SALES", "products")).toBe(false);
-    expect(can("CONTENT", "orders")).toBe(false);
-    expect(can("MANAGER", "users")).toBe(false);
-    expect(can("SUPER_ADMIN", "users")).toBe(true);
+  it("enforces per-person permissions", () => {
+    const as = (role: keyof typeof ROLE_DEFAULTS, permissions: readonly string[] = ROLE_DEFAULTS[role]) => ({ role, permissions });
+    expect(can(as("SALES"), "orders")).toBe(true);
+    expect(can(as("SALES"), "products")).toBe(false);
+    expect(can(as("CONTENT"), "orders")).toBe(false);
+    expect(can(as("SALES", ["dashboard", "products"]), "products")).toBe(true);
+    expect(can(as("MANAGER", ["dashboard"]), "sales")).toBe(false);
+    expect(can(as("SUPER_ADMIN", []), "users")).toBe(true);
+    // Users and backups can never be handed to anyone but a super admin.
+    expect(can(as("MANAGER", ["users", "backup"]), "users")).toBe(false);
+    expect(cleanPermissions("MANAGER", ["users", "backup", "sales", "bogus"])).toEqual(["sales"]);
   });
   it("merges translations with English fallback and blocks prototype keys", () => {
     const merged = deepMerge({ a: { b: "en", c: "en" } }, { a: { b: "so" } });

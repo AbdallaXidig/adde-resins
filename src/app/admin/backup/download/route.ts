@@ -7,7 +7,7 @@ import { backupFileName, buildBackup, packBackup } from "@/lib/backup";
 /** Downloads a backup: a fresh one (?images=1 to include uploaded photos) or a saved copy (?snapshot=ID). */
 export async function GET(req: Request) {
   const user = await getCurrentUser();
-  if (!user || !can(user.role, "backup")) return new NextResponse("Not allowed", { status: 403 });
+  if (!user || !can(user, "backup")) return new NextResponse("Not allowed", { status: 403 });
   const url = new URL(req.url);
   const snapshotId = url.searchParams.get("snapshot");
   let body: Uint8Array;

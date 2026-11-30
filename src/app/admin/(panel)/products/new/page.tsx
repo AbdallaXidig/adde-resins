@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { createProduct } from "../../../actions/catalog";
@@ -15,7 +16,7 @@ export default async function NewProduct({ searchParams }: { searchParams: Flash
     <>
       <Flash error={sp.error} />
       <PageHeader title="Add product" text="New products start as drafts, hidden until you publish them." />
-      <ProductForm categories={categories} action={createProduct} canPrice={user.role === "SUPER_ADMIN" || user.role === "MANAGER"} />
+      <ProductForm categories={categories} action={createProduct} canPrice={can(user, "pricing")} />
     </>
   );
 }

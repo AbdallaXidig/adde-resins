@@ -6,7 +6,7 @@ export function SheetStatus({ id, syncedAt, error, action }: {
   id: string; syncedAt: Date | null; error: string | null; action: (f: FormData) => Promise<void>;
 }) {
   if (!sheetConfigured()) {
-    return <p className="text-sm text-muted">Not connected. Set <code>SHEET_WEBHOOK_URL</code> to copy every quotation to Google Sheets (see docs/GOOGLE-SHEET.md).</p>;
+    return null; // hidden until the Google Sheet is connected (docs/GOOGLE-SHEET.md)
   }
   return (
     <form action={action} className="space-y-3 text-sm">

@@ -26,7 +26,7 @@ export async function deleteSnapshotAction(f: FormData) {
   done(BACK, "Backup deleted");
 }
 
-async function restore(user: { id: string; name: string }, bytes: Buffer, from: string) {
+async function restore(user: { id: string; name: string; sessionId: string | null; sessionVersion: number }, bytes: Buffer, from: string) {
   let backup;
   try { backup = unpackBackup(bytes); } catch (e) { fail(null, (e as Error).message, BACK); }
   // A copy of the data as it is now, so this restore can itself be undone.
@@ -37,7 +37,9 @@ async function restore(user: { id: string; name: string }, bytes: Buffer, from: 
     console.error("restore failed", e);
     fail(null, "The restore failed and nothing was changed. The backup may be from an older version of the system.", BACK);
   }
-  await audit((await prisma.user.findUnique({ where: { id: user.id } })) ? user.id : null, "restore", "Backup", undefined, { from, createdAt: backup.createdAt });
+  // Keep the person who restored signed in, if their account is in the backup. Everyone else signs in again.
+  const stillHere = await prisma.user.updateMany({ where: { id: user.id }, data: { sessionId: user.sessionId, sessionVersion: user.sessionVersion } });
+  await audit(stillHere.count ? user.id : null, "restore", "Backup", undefined, { from, createdAt: backup.createdAt });
   done(BACK, `Restored ${from}. A copy of the data from just before is saved below, in case you need to undo this.`);
 }
 

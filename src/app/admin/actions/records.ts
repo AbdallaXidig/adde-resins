@@ -8,7 +8,7 @@ import { done, fail, str } from "@/lib/admin-helpers";
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 export async function deleteCustomer(f: FormData) {
-  const user = await requirePermission("customers");
+  const user = await requirePermission("customers", "delete");
   const id = str(f, "id", 40);
   const c = await prisma.customer.findUnique({ where: { id }, include: { _count: { select: { rfqs: true, orders: true, salesDocuments: true } } } });
   if (!c) fail(f, "Customer not found.", "/admin/customers");
@@ -23,7 +23,7 @@ export async function deleteCustomer(f: FormData) {
 }
 
 export async function deleteSupplier(f: FormData) {
-  const user = await requirePermission("purchases");
+  const user = await requirePermission("purchases", "delete");
   const id = str(f, "id", 40);
   const s = await prisma.supplier.findUnique({ where: { id }, include: { _count: { select: { purchases: true } } } });
   if (!s) fail(f, "Supplier not found.", "/admin/suppliers");
@@ -34,7 +34,7 @@ export async function deleteSupplier(f: FormData) {
 }
 
 export async function deleteAccount(f: FormData) {
-  const user = await requirePermission("accounting");
+  const user = await requirePermission("accounting", "delete");
   const id = str(f, "id", 40);
   const a = await prisma.moneyAccount.findUnique({ where: { id }, include: { _count: { select: { payments: true, expenses: true } } } });
   if (!a) fail(f, "Account not found.", "/admin/accounting/accounts");
@@ -46,7 +46,7 @@ export async function deleteAccount(f: FormData) {
 }
 
 export async function deleteResearch(f: FormData) {
-  const user = await requirePermission("research");
+  const user = await requirePermission("research", "delete");
   const id = str(f, "id", 40);
   const e = await prisma.researchEntry.delete({ where: { id } }).catch(() => null);
   if (!e) fail(f, "Research entry not found.", "/admin/research");
@@ -55,7 +55,7 @@ export async function deleteResearch(f: FormData) {
 }
 
 export async function deleteRfq(f: FormData) {
-  const user = await requirePermission("rfqs");
+  const user = await requirePermission("rfqs", "delete");
   const id = str(f, "id", 40);
   const r = await prisma.rfq.delete({ where: { id } }).catch(() => null);
   if (!r) fail(f, "Quotation request not found.", "/admin/rfqs");
@@ -64,7 +64,7 @@ export async function deleteRfq(f: FormData) {
 }
 
 export async function deleteOrder(f: FormData) {
-  const user = await requirePermission("orders");
+  const user = await requirePermission("orders", "delete");
   const id = str(f, "id", 40);
   const o = await prisma.order.findUnique({ where: { id } });
   if (!o) fail(f, "Order not found.", "/admin/orders");
@@ -75,7 +75,7 @@ export async function deleteOrder(f: FormData) {
 }
 
 export async function deleteInquiry(f: FormData) {
-  const user = await requirePermission("inquiries");
+  const user = await requirePermission("inquiries", "delete");
   const id = str(f, "id", 40);
   const q = await prisma.inquiry.delete({ where: { id } }).catch(() => null);
   if (!q) fail(f, "Inquiry not found.", "/admin/inquiries");

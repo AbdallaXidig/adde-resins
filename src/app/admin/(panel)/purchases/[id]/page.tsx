@@ -28,7 +28,7 @@ export default async function PurchaseDetail({ params, searchParams }: { params:
   const p = await prisma.purchase.findUnique({ where: { id }, include: { supplier: true, items: { orderBy: { sortOrder: "asc" } }, payments: { orderBy: { date: "desc" }, include: { account: true } } } });
   if (!p) notFound();
   const total = Number(p.total), paid = Number(p.amountPaid), owed = total - paid;
-  const canPay = can(user.role, "accounting");
+  const canPay = can(user, "payments");
   const back = `/admin/purchases/${id}`;
   return (
     <>

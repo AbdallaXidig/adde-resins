@@ -22,7 +22,7 @@ export async function saveImage(file: File): Promise<string> {
   let large: Buffer, small: Buffer;
   try {
     // Two sizes, made once here, so pages never resize images while a visitor waits.
-    const base = sharp(input).rotate();
+    const base = sharp(input, { limitInputPixels: 40_000_000 }).rotate(); // refuses "image bombs" that would exhaust memory
     large = await base.clone().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
     small = await base.clone().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
   } catch {

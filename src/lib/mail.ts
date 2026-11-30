@@ -22,3 +22,20 @@ export async function notifyStaff(subject: string, lines: Record<string, string 
     return { sent: false as const };
   }
 }
+
+export const mailConfigured = () => !!process.env.SMTP_HOST;
+
+/** Sends one email to one person. Returns false (and logs) when email isn't set up or sending fails. */
+export async function sendMail(to: string, subject: string, text: string) {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
+  if (!SMTP_HOST) return false;
+  try {
+    const port = Number(SMTP_PORT ?? 587);
+    const transport = nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined });
+    await transport.sendMail({ from: SMTP_FROM || SMTP_USER, to, subject, text });
+    return true;
+  } catch (error) {
+    console.error("Email failed", error);
+    return false;
+  }
+}

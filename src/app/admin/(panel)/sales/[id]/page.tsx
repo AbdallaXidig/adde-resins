@@ -37,7 +37,7 @@ export default async function SalesDoc({ params, searchParams }: { params: Promi
     doc.kind === "QUOTATION" ? prisma.salesDocument.findFirst({ where: { quotationId: doc.id, status: { not: "VOID" } }, select: { id: true, number: true } }) : null,
   ]);
   const total = Number(doc.total), paid = Number(doc.amountPaid), balance = total - paid;
-  const canPay = can(user.role, "accounting");
+  const canPay = can(user, "payments");
   const isQuote = doc.kind === "QUOTATION";
   const back = `/admin/sales/${id}`;
   const link = doc.accessToken ? `${siteUrl()}/invoice/${doc.number}?k=${doc.accessToken}` : null;

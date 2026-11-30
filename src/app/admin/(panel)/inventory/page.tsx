@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { updateInventory } from "../../actions/catalog";
@@ -9,7 +10,7 @@ export const metadata = { title: "Inventory & pricing" };
 export default async function Inventory({ searchParams }: { searchParams: FlashParams }) {
   const user = await requirePermission("inventory");
   const sp = await searchParams;
-  const canPrice = user.role === "SUPER_ADMIN" || user.role === "MANAGER";
+  const canPrice = can(user, "pricing");
   const [products, movements] = await Promise.all([
     prisma.product.findMany({ where: { status: { not: "ARCHIVED" } }, orderBy: [{ sortOrder: "asc" }] }),
     prisma.stockMovement.findMany({ take: 25, orderBy: { createdAt: "desc" }, include: { product: { select: { name: true } } } }),

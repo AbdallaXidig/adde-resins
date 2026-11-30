@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -28,7 +29,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
           <Link href="/admin/products" className="btn btn-outline">Back</Link>
         </div>
       } />
-      <ProductForm product={product} categories={categories} action={updateProduct} canPrice={user.role === "SUPER_ADMIN" || user.role === "MANAGER"} />
+      <ProductForm product={product} categories={categories} action={updateProduct} canPrice={can(user, "pricing")} />
       <form action={deleteProduct} className="mt-10 border-t border-line pt-6">
         <input type="hidden" name="id" value={product.id} />
         <p className="text-sm text-muted">Deleting removes the product permanently. Products with orders or quotation requests are archived instead.</p>

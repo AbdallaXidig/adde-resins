@@ -1,25 +1,25 @@
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { Logo } from "@/components/site/Logo";
+import { AuthShell } from "@/components/admin/AuthShell";
 import { LoginForm } from "@/components/admin/LoginForm";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+const NOTICES: Record<string, string> = {
+  ended: "You were signed out. Your account was signed in on another device, or your access changed.",
+  reset: "Your new password is saved. Sign in with it now.",
+  changed: "Your password was changed and every device was signed out. Sign in with the new password.",
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (await getCurrentUser()) redirect("/admin");
+  const sp = await searchParams;
+  const notice = Object.keys(NOTICES).find((k) => sp[k] === "1");
   return (
-    <main className="grid min-h-screen place-items-center px-4 py-10">
-      <div className="w-full max-w-sm">
-      <a href="/" className="mb-4 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-brown hover:bg-sand">
-        <ArrowLeft size={16} aria-hidden className="rtl:rotate-180" />Back to website
-      </a>
-      <div className="card w-full p-8">
-        <Logo preload className="mx-auto h-16 w-auto" />
-        <h1 className="mt-6 text-center text-2xl font-semibold">Staff sign in</h1>
-        <LoginForm />
-      </div>
-      </div>
-    </main>
+    <AuthShell title="Staff sign in">
+      {notice && <p role="status" className="mt-4 rounded-lg bg-sand px-3 py-2 text-sm">{NOTICES[notice]}</p>}
+      <LoginForm />
+      <p className="mt-4 text-center text-sm"><a href="/admin/forgot" className="text-brown underline">Forgot password?</a></p>
+    </AuthShell>
   );
 }

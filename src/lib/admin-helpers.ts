@@ -22,4 +22,5 @@ export function fail(f: FormData | null, message: string, path?: string): never 
 export function done(path: string, message = "Saved"): never {
   redirect(`${safeBack(path)}${path.includes("?") ? "&" : "?"}saved=${encodeURIComponent(message)}`);
 }
-const safeBack = (p: string) => (p.startsWith("/admin") ? p.split(/[?&](saved|error)=/)[0] : "/admin");
+// Only ever go back to an admin page on this site (no "//other.site" or "/admin\\..." tricks).
+const safeBack = (p: string) => (/^\/admin(?:[/?#]|$)/.test(p) && !/[\\\s]|\/\//.test(p) ? p.split(/[?&](saved|error)=/)[0] : "/admin");

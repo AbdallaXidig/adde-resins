@@ -17,7 +17,7 @@ const csv = (rows: unknown[][]) => "﻿" + rows.map((r) => r.map(cell).join(",")
 /** CSV exports for the accountant. Opens directly in Excel or Google Sheets. */
 export async function GET(req: Request) {
   const user = await getCurrentUser();
-  if (!user || !can(user.role, "accounting")) return new NextResponse("Not allowed", { status: 403 });
+  if (!user || !can(user, "accounting")) return new NextResponse("Not allowed", { status: 403 });
   const url = new URL(req.url);
   const type = url.searchParams.get("type");
   const period = resolvePeriod(url.searchParams.get("period") ?? "", url.searchParams.get("from") ?? "", url.searchParams.get("to") ?? "");

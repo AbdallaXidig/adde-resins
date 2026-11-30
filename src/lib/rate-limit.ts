@@ -16,6 +16,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   return true;
 }
 
+/**
+ * The visitor's address as set by the hosting proxy. The first X-Forwarded-For entry is whatever the
+ * visitor typed, so it is used only as a last resort; the proxy's own headers can't be faked.
+ */
 export function clientIp(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "local";
+  const forwarded = headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
+  return (headers.get("cf-connecting-ip") || headers.get("true-client-ip") || headers.get("x-real-ip") || forwarded.at(-1) || "local").slice(0, 64);
 }

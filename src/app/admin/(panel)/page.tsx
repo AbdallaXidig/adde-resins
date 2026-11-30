@@ -28,15 +28,15 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
     prisma.inquiry.findMany({ take: 6, orderBy: { createdAt: "desc" } }),
   ]);
   const tiles = [
-    { label: "Pending quotation requests", value: pendingRfqs, href: "/admin/rfqs?status=PENDING", show: can(user.role, "rfqs") },
-    { label: "Pending orders", value: pendingOrders, href: "/admin/orders?status=PENDING", show: can(user.role, "orders") },
-    { label: "New inquiries", value: newInquiries, href: "/admin/inquiries?status=NEW", show: can(user.role, "inquiries") },
-    { label: "RFQs + orders, last 30 days", value: rfq30 + order30, href: "/admin/reports", show: can(user.role, "reports") },
-    { label: "Published products", value: published, href: "/admin/products", show: can(user.role, "products") },
+    { label: "Pending quotation requests", value: pendingRfqs, href: "/admin/rfqs?status=PENDING", show: can(user, "rfqs") },
+    { label: "Pending orders", value: pendingOrders, href: "/admin/orders?status=PENDING", show: can(user, "orders") },
+    { label: "New inquiries", value: newInquiries, href: "/admin/inquiries?status=NEW", show: can(user, "inquiries") },
+    { label: "RFQs + orders, last 30 days", value: rfq30 + order30, href: "/admin/reports", show: can(user, "reports") },
+    { label: "Published products", value: published, href: "/admin/products", show: can(user, "products") },
   ].filter((t) => t.show);
 
   // Money at a glance, for roles that handle sales or accounts.
-  const showSales = can(user.role, "sales"), showMoney = can(user.role, "accounting"), showBuying = can(user.role, "purchases");
+  const showSales = can(user, "sales"), showMoney = can(user, "accounting"), showBuying = can(user, "purchases");
   const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1));
   const [salesMonth, receivedMonth, openInv, openPur, balances] = await Promise.all([
     showSales || showMoney ? prisma.salesDocument.aggregate({ where: { kind: "INVOICE", status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID"] }, issueDate: { gte: monthStart } }, _sum: { total: true } }) : null,
@@ -57,7 +57,7 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
     <>
       <Flash saved={sp.saved} error={sp.denied ? "Your role does not have access to that section." : sp.error} />
       <PageHeader title={`Welcome, ${user.name}`} text="Today's work at a glance." />
-      {demo > 0 && can(user.role, "products") && (
+      {demo > 0 && can(user, "products") && (
         <p className="mb-6 rounded-lg border border-[#f3c9a8] bg-[#fdf1e7] px-4 py-3 text-sm text-[#7a3407]">
           {demo} published product{demo === 1 ? " is" : "s are"} still sample data. Replace the details with verified information, then untick “Sample data” on each product. {drafts > 0 && `${drafts} draft product${drafts === 1 ? " is" : "s are"} hidden from the website.`}
         </p>
@@ -67,7 +67,7 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
           {showSales && <><a href="/admin/sales/new?kind=INVOICE" className="btn btn-primary text-sm">New invoice</a><a href="/admin/sales/new?kind=QUOTATION" className="btn btn-outline text-sm">New quotation</a></>}
           {showBuying && <a href="/admin/purchases/new" className="btn btn-outline text-sm">New purchase</a>}
           {showMoney && <a href="/admin/accounting/expenses" className="btn btn-outline text-sm">Record expense</a>}
-          {can(user.role, "customers") && <a href="/admin/customers" className="btn btn-outline text-sm">Add customer</a>}
+          {can(user, "customers") && <a href="/admin/customers" className="btn btn-outline text-sm">Add customer</a>}
         </div>
       )}
       {money.length > 0 && (
@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
         ))}
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        {can(user.role, "rfqs") && (
+        {can(user, "rfqs") && (
           <Panel title="Latest quotation requests" action={<Link href="/admin/rfqs" className="text-sm font-semibold text-orange-dark">All <ArrowRight size={14} className="inline" aria-hidden /></Link>}>
             {recentRfqs.length === 0 ? <Empty>No quotation requests yet.</Empty> : (
               <ul className="divide-y divide-line">
@@ -98,7 +98,7 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
             )}
           </Panel>
         )}
-        {can(user.role, "orders") && (
+        {can(user, "orders") && (
           <Panel title="Latest orders" action={<Link href="/admin/orders" className="text-sm font-semibold text-orange-dark">All <ArrowRight size={14} className="inline" aria-hidden /></Link>}>
             {recentOrders.length === 0 ? <Empty>No orders yet.</Empty> : (
               <ul className="divide-y divide-line">
@@ -112,7 +112,7 @@ export default async function Dashboard({ searchParams }: { searchParams: FlashP
             )}
           </Panel>
         )}
-        {can(user.role, "inquiries") && (
+        {can(user, "inquiries") && (
           <Panel title="Latest inquiries" action={<Link href="/admin/inquiries" className="text-sm font-semibold text-orange-dark">All <ArrowRight size={14} className="inline" aria-hidden /></Link>}>
             {recentInquiries.length === 0 ? <Empty>No inquiries yet.</Empty> : (
               <ul className="divide-y divide-line">
