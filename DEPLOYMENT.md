@@ -24,6 +24,7 @@ Set these on the host (never commit them):
 | `NEXT_PUBLIC_SITE_URL` | yes | Public address, e.g. `https://www.addeinternational.com`. Used in canonical URLs, the sitemap and Open Graph tags. Must be set **before** `npm run build` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first deploy | Used by the seed to create the first Super admin (password 8+ characters). Remove `ADMIN_PASSWORD` once you have signed in and changed it |
 | `UPLOAD_DIR` | recommended | Absolute path on the persistent disk, e.g. `/var/data/uploads` |
+| `BREVO_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | optional | Email through Brevo's HTTPS API. Use this on Render's free plan, which blocks SMTP ports. `MAIL_FROM` must be a sender verified in Brevo |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NOTIFY_EMAIL` | optional | Staff email alerts for new submissions, and "forgot password" emails. Without it, reset requests go to the super admin on Users & roles |
 | `SHEET_WEBHOOK_URL`, `SHEET_WEBHOOK_SECRET` | optional | Copies every quotation, order, RFQ and WhatsApp cart click to a Google Sheet. See [docs/GOOGLE-SHEET.md](docs/GOOGLE-SHEET.md) |
 | `PAYMENT_PROVIDER` | optional | Keep `none`. No payment provider is implemented yet |
