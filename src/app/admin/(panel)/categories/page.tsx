@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { deleteCategory, saveCategory } from "../../actions/catalog";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { PageHeader, Panel } from "@/components/admin/ui";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const metadata = { title: "Categories" };
 type Tr = Record<string, { name?: string }>;
@@ -36,7 +37,7 @@ export default async function Categories({ searchParams }: { searchParams: Flash
             <form action={saveCategory} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><CategoryFields c={c} />
               <button type="submit" className="btn btn-primary">Save</button>
             </form>
-            {c._count.products === 0 && <form action={deleteCategory} className="mt-2"><input type="hidden" name="id" value={c.id} /><button className="text-sm text-burgundy underline">Delete category</button></form>}
+            {c._count.products === 0 && <form action={deleteCategory} className="mt-2"><input type="hidden" name="id" value={c.id} /><ConfirmButton message="Delete this category? This cannot be undone." className="text-sm text-burgundy underline">Delete category</ConfirmButton></form>}
           </Panel>
         ))}
         <Panel title="Add category">

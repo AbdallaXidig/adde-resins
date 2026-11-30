@@ -10,6 +10,8 @@ import { ContactLinks } from "@/components/admin/StatusForm";
 import { PartyFields, SOURCE_LABELS } from "@/components/admin/PartyFields";
 import { Empty, PageHeader, Panel, StatusBadge, fmtDate, fmtMoney, fmtQty } from "@/components/admin/ui";
 import { KIND_LABELS, SalesBadge, Stat, isOverdue } from "@/components/admin/finance-ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteCustomer } from "../../../actions/records";
 
 export const metadata = { title: "Customer" };
 
@@ -74,6 +76,10 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             <button type="submit" className="btn btn-primary w-full">Save</button>
           </form>
         </Panel>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-sm text-muted">Delete this customer. Only possible when they have no quotations, invoices, orders or requests.</p>
+        <DeleteForm action={deleteCustomer} id={c.id} back={`/admin/customers/${c.id}`} what={`customer ${c.name}`} label="Delete" variant="button" />
       </div>
     </>
   );

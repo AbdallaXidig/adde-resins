@@ -3,7 +3,7 @@ import type { Role } from "@prisma/client";
 export const PERMISSIONS = [
   "dashboard", "products", "categories", "inventory", "pricing", "customers", "orders",
   "rfqs", "inquiries", "sales", "purchases", "accounting", "content", "reports", "research",
-  "users", "settings",
+  "users", "settings", "backup",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -29,7 +29,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 /** Plain-language summary shown on the Users page. */
 export const ROLE_SUMMARY: Record<Role, string> = {
-  SUPER_ADMIN: "Everything, including users, settings and the activity log.",
+  SUPER_ADMIN: "Everything, including users, settings, the activity log and backups.",
   MANAGER: "Catalogue, pricing, stock, website requests, sales, purchases, accounting, website text and reports.",
   SALES: "Website requests, customers, and quotations and invoices. Cannot record payments.",
   CONTENT: "Products, categories and website text. No prices or finance.",

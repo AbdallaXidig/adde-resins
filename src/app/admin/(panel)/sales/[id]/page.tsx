@@ -11,6 +11,7 @@ import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { PaymentForm } from "@/components/admin/PaymentForm";
 import { Empty, PageHeader, Panel, fmtDate, fmtMoney, fmtQty } from "@/components/admin/ui";
 import { KIND_LABELS, SalesBadge, isOverdue } from "@/components/admin/finance-ui";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const metadata = { title: "Sales document" };
 
@@ -60,7 +61,7 @@ export default async function SalesDoc({ params, searchParams }: { params: Promi
         {link && doc.status !== "VOID" && <a href={link} target="_blank" rel="noopener" className="btn btn-outline text-sm"><ExternalLink size={16} aria-hidden />Open / print</a>}
         {link && phone && phone.length >= 8 && doc.status !== "VOID" && <a href={`https://wa.me/${phone}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp text-sm"><MessageCircle size={16} aria-hidden />Send on WhatsApp</a>}
         {doc.status === "DRAFT" && doc.payments.length === 0 && (
-          <form action={deleteSalesDraft}><input type="hidden" name="id" value={id} /><input type="hidden" name="_back" value={back} /><button className="btn btn-outline text-sm text-burgundy">Delete draft</button></form>
+          <form action={deleteSalesDraft}><input type="hidden" name="id" value={id} /><input type="hidden" name="_back" value={back} /><ConfirmButton message="Delete this draft? This cannot be undone." className="btn btn-outline text-sm text-burgundy">Delete draft</ConfirmButton></form>
         )}
         {doc.status !== "VOID" && doc.status !== "DRAFT" && doc.payments.length === 0 && <StatusButton id={id} to="VOID" label="Void" tone="btn-outline text-burgundy" />}
       </div>
@@ -95,7 +96,7 @@ export default async function SalesDoc({ params, searchParams }: { params: Promi
                   <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Account</th><th>Reference</th><th className="text-end">Amount</th><th /></tr></thead>
                   <tbody>{doc.payments.map((p) => (
                     <tr key={p.id}><td className="font-mono text-xs">{p.number}</td><td className="whitespace-nowrap">{fmtDate(p.date)}</td><td>{METHOD_LABELS[p.method]}</td><td>{p.account?.name ?? "—"}</td><td>{p.reference ?? "—"}</td><td className="text-end font-semibold">{fmtMoney(Number(p.amount))}</td>
-                      <td>{canPay && <form action={deletePaymentAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="_back" value={back} /><button className="text-xs text-burgundy underline">Delete</button></form>}</td></tr>
+                      <td>{canPay && <form action={deletePaymentAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="_back" value={back} /><ConfirmButton message="Delete this payment? The invoice or purchase balance goes back up." className="text-xs text-burgundy underline">Delete</ConfirmButton></form>}</td></tr>
                   ))}</tbody>
                 </table></div>
               )}

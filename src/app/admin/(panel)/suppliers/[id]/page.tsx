@@ -7,6 +7,8 @@ import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { PartyFields } from "@/components/admin/PartyFields";
 import { Empty, PageHeader, Panel, fmtDate, fmtMoney } from "@/components/admin/ui";
 import { PaidBadge, PurchaseBadge, Stat } from "@/components/admin/finance-ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteSupplier } from "../../../actions/records";
 
 export const metadata = { title: "Supplier" };
 
@@ -43,6 +45,10 @@ export default async function SupplierDetail({ params, searchParams }: { params:
             <button type="submit" className="btn btn-primary w-full">Save</button>
           </form>
         </Panel>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-sm text-muted">Delete this supplier. Only possible when it has no purchases; otherwise untick Active.</p>
+        <DeleteForm action={deleteSupplier} id={s.id} back={`/admin/suppliers/${s.id}`} what={`supplier ${s.name}`} label="Delete" variant="button" />
       </div>
     </>
   );

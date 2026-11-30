@@ -18,19 +18,19 @@ enum Role {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  name         String
-  passwordHash String
-  role         Role      @default(SALES)
-  active       Boolean   @default(true)
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  passwordHash   String
+  role           Role      @default(SALES)
+  active         Boolean   @default(true)
   // Bumped on password or role change, which invalidates existing sessions.
-  sessionVersion Int     @default(1)
-  failedLogins Int       @default(0)
-  lockedUntil  DateTime?
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  sessionVersion Int       @default(1)
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   statusEvents StatusEvent[]
   auditLogs    AuditLog[]
@@ -139,12 +139,12 @@ model Product {
 }
 
 model ProductImage {
-  id        String  @id @default(cuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url       String
-  alt       String
-  sortOrder Int     @default(0)
+  id            String  @id @default(cuid())
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url           String
+  alt           String
+  sortOrder     Int     @default(0)
   // True for licensed stand-in photography that should be replaced by company photos.
   isPlaceholder Boolean @default(false)
 
@@ -256,33 +256,33 @@ model Rfq {
 }
 
 model Order {
-  id                 String         @id @default(cuid())
-  reference          String         @unique
-  type               OrderType      @default(ORDER)
-  customerId         String
-  customer           Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  shippingCountry    String
-  shippingPort       String?
-  shippingAddress    String?
-  notes              String?
+  id               String         @id @default(cuid())
+  reference        String         @unique
+  type             OrderType      @default(ORDER)
+  customerId       String
+  customer         Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  shippingCountry  String
+  shippingPort     String?
+  shippingAddress  String?
+  notes            String?
   // Totals only cover lines with a published price; unpriced lines are quoted by staff.
-  subtotal           Decimal?       @db.Decimal(14, 2)
-  currency           String         @default("USD")
-  hasUnpricedItems   Boolean        @default(false)
+  subtotal         Decimal?       @db.Decimal(14, 2)
+  currency         String         @default("USD")
+  hasUnpricedItems Boolean        @default(false)
   // Reserved for future online payments. No provider is connected.
-  paymentStatus      String         @default("NOT_REQUESTED")
-  paymentProvider    String?
-  status             WorkflowStatus @default(PENDING)
-  stockCommitted     Boolean        @default(false)
-  adminNotes         String?
-  locale             String         @default("en")
+  paymentStatus    String         @default("NOT_REQUESTED")
+  paymentProvider  String?
+  status           WorkflowStatus @default(PENDING)
+  stockCommitted   Boolean        @default(false)
+  adminNotes       String?
+  locale           String         @default("en")
   // Secret part of the customer's quotation document link (/quotation/REF?k=TOKEN).
-  accessToken        String?        @unique
+  accessToken      String?        @unique
   // Copy to the online tracking sheet (best effort; see src/lib/sheets.ts).
-  sheetSyncedAt      DateTime?
-  sheetError         String?
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  sheetSyncedAt    DateTime?
+  sheetError       String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   items          OrderItem[]
   statusEvents   StatusEvent[]
@@ -292,18 +292,18 @@ model Order {
 }
 
 model OrderItem {
-  id          String       @id @default(cuid())
-  orderId     String
-  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId   String?
-  product     Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
-  productName String
-  grade       String?
-  packaging   String?
-  quantity    Decimal      @db.Decimal(14, 3)
-  unit        QuantityUnit
-  unitPricePerKg Decimal?  @db.Decimal(12, 2)
-  lineTotal   Decimal?     @db.Decimal(14, 2)
+  id             String       @id @default(cuid())
+  orderId        String
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String
+  grade          String?
+  packaging      String?
+  quantity       Decimal      @db.Decimal(14, 3)
+  unit           QuantityUnit
+  unitPricePerKg Decimal?     @db.Decimal(12, 2)
+  lineTotal      Decimal?     @db.Decimal(14, 2)
 }
 
 model StatusEvent {
@@ -386,7 +386,7 @@ enum VerificationStatus {
 }
 
 model Supplier {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   name      String
   country   String?
   contact   String?
@@ -395,12 +395,12 @@ model Supplier {
   website   String?
   notes     String?
   address   String?
-  active    Boolean  @default(true)
+  active    Boolean         @default(true)
   entries   ResearchEntry[]
   purchases Purchase[]
   payments  Payment[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 }
 
 model ResearchEntry {
@@ -559,7 +559,9 @@ enum AccountType {
   MOBILE_MONEY
 }
 
-/** Where money is held: a cash box, a bank account, or a mobile money wallet. */
+/**
+ * Where money is held: a cash box, a bank account, or a mobile money wallet.
+ */
 model MoneyAccount {
   id             String      @id @default(cuid())
   name           String      @unique
@@ -591,7 +593,9 @@ enum PaymentMethod {
   OTHER
 }
 
-/** Money received from customers (IN) or paid to suppliers and others (OUT). */
+/**
+ * Money received from customers (IN) or paid to suppliers and others (OUT).
+ */
 model Payment {
   id            String           @id @default(cuid())
   number        String           @unique
@@ -648,4 +652,19 @@ model MediaFile {
   data        Bytes
   size        Int
   createdAt   DateTime @default(now())
+}
+
+// Saved copies of the whole database (gzip-compressed JSON), made daily, by hand, or before a restore.
+// Kept in the database so they can be restored from the admin; download one to keep a copy off-site.
+model BackupSnapshot {
+  id        String   @id @default(cuid())
+  kind      String // "auto" | "manual" | "before-restore"
+  note      String?
+  size      Int
+  counts    Json
+  data      Bytes
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
 }

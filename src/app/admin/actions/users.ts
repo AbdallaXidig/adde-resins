@@ -43,16 +43,20 @@ export async function updateUser(f: FormData) {
   }
   const password = String(f.get("password") ?? "");
   if (password) checkPassword(password);
-  const changed = role !== target.role || active !== target.active || !!password;
+  const name = str(f, "name", 120) || target.name;
+  const email = (str(f, "email", 200) || target.email).toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) fail(null, "Enter a valid email.", BACK);
+  if (email !== target.email && (await prisma.user.findUnique({ where: { email } }))) fail(null, "Another user already has that email.", BACK);
+  const changed = role !== target.role || active !== target.active || !!password || email !== target.email;
   await prisma.user.update({
     where: { id },
     data: {
-      role, active,
+      name, email, role, active,
       ...(password ? { passwordHash: await hashPassword(password), failedLogins: 0, lockedUntil: null } : {}),
       // Ends the user's existing sessions so the change takes effect immediately.
       ...(changed ? { sessionVersion: { increment: 1 } } : {}),
     },
   });
-  await audit(actor.id, "update", "User", id, { role, active, passwordReset: !!password });
+  await audit(actor.id, "update", "User", id, { name, email, role, active, passwordReset: !!password });
   done(BACK, `${target.email} updated`);
 }

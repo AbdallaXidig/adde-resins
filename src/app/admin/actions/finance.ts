@@ -215,6 +215,29 @@ export async function createExpenseAction(f: FormData) {
   done("/admin/accounting/expenses", `Expense ${e.number} recorded`);
 }
 
+export async function updateExpenseAction(f: FormData) {
+  const user = await requirePermission("accounting");
+  const id = str(f, "id", 40);
+  const parsed = expenseSchema.safeParse({
+    date: str(f, "date"), category: str(f, "category"), description: str(f, "description"), amount: str(f, "amount"),
+    method: str(f, "method"), accountId: str(f, "accountId"), payee: str(f, "payee"), reference: str(f, "reference"), notes: str(f, "notes"),
+  });
+  if (!parsed.success) fail(f, firstIssue(parsed.error));
+  const v = parsed.data;
+  const e = await attempt(f, async () => {
+    if (v.accountId && !(await prisma.moneyAccount.findUnique({ where: { id: v.accountId } }))) throw new FinanceError("That account no longer exists.");
+    return prisma.expense.update({
+      where: { id },
+      data: {
+        date: v.date, category: v.category, description: v.description, amount: new Prisma.Decimal(v.amount).toDecimalPlaces(2),
+        method: v.method, accountId: v.accountId ?? null, payee: v.payee ?? null, reference: v.reference ?? null, notes: v.notes ?? null,
+      },
+    });
+  });
+  await audit(user.id, "update", "Expense", e.id, { number: e.number, amount: e.amount.toString() });
+  done("/admin/accounting/expenses", `Expense ${e.number} updated`);
+}
+
 export async function deleteExpenseAction(f: FormData) {
   const user = await requirePermission("accounting");
   const id = str(f, "id", 40);

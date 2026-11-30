@@ -7,6 +7,7 @@ import { deleteProduct, updateProduct } from "../../../actions/catalog";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { PageHeader } from "@/components/admin/ui";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const metadata = { title: "Edit product" };
 
@@ -31,7 +32,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
       <form action={deleteProduct} className="mt-10 border-t border-line pt-6">
         <input type="hidden" name="id" value={product.id} />
         <p className="text-sm text-muted">Deleting removes the product permanently. Products with orders or quotation requests are archived instead.</p>
-        <button type="submit" className="btn mt-3 border border-burgundy text-burgundy hover:bg-burgundy hover:text-white">Delete product</button>
+        <ConfirmButton message="Delete this product? Products with orders are archived instead. This cannot be undone." className="btn mt-3 border border-burgundy text-burgundy hover:bg-burgundy hover:text-white">Delete product</ConfirmButton>
       </form>
     </>
   );

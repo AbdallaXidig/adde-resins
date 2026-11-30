@@ -4,6 +4,8 @@ import { accountBalances } from "@/lib/finance";
 import { saveAccountAction } from "../../../actions/finance";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { Empty, PageHeader, Panel, fmtMoney } from "@/components/admin/ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteAccount } from "../../../actions/records";
 
 export const metadata = { title: "Accounts" };
 const TYPES = [["CASH", "Cash"], ["BANK", "Bank account"], ["MOBILE_MONEY", "Mobile money"]] as const;
@@ -42,6 +44,7 @@ export default async function Accounts({ searchParams }: { searchParams: FlashPa
                 <label className="flex items-center gap-2 text-sm"><input type="hidden" name="active" value="off" /><input type="checkbox" name="active" value="on" defaultChecked={a.active} /> Active</label>
                 <button className="btn btn-outline">Save</button>
               </form>
+              <DeleteForm action={deleteAccount} id={a.id} back="/admin/accounting/accounts" what={`account ${a.name}`} label="Delete account" className="mt-3" />
             </details>
           ))}
         </div>

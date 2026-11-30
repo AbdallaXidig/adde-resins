@@ -9,6 +9,7 @@ import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { PaymentForm } from "@/components/admin/PaymentForm";
 import { Empty, PageHeader, Panel, fmtDate, fmtMoney, fmtQty } from "@/components/admin/ui";
 import { PaidBadge, PurchaseBadge } from "@/components/admin/finance-ui";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const metadata = { title: "Purchase" };
 
@@ -37,7 +38,7 @@ export default async function PurchaseDetail({ params, searchParams }: { params:
         {(p.status === "DRAFT" || p.status === "ORDERED") && <Link href={`${back}/edit`} className="btn btn-outline text-sm">Edit</Link>}
         {p.status === "DRAFT" && <StatusButton id={id} to="ORDERED" label="Mark as ordered" tone="btn-primary" />}
         {(p.status === "DRAFT" || p.status === "ORDERED") && <StatusButton id={id} to="RECEIVED" label="Goods received (add to stock)" tone={p.status === "ORDERED" ? "btn-primary" : "btn-outline"} />}
-        {p.status === "DRAFT" && p.payments.length === 0 && <form action={deletePurchaseDraft}><input type="hidden" name="id" value={id} /><input type="hidden" name="_back" value={back} /><button className="btn btn-outline text-sm text-burgundy">Delete draft</button></form>}
+        {p.status === "DRAFT" && p.payments.length === 0 && <form action={deletePurchaseDraft}><input type="hidden" name="id" value={id} /><input type="hidden" name="_back" value={back} /><ConfirmButton message="Delete this draft purchase? This cannot be undone." className="btn btn-outline text-sm text-burgundy">Delete draft</ConfirmButton></form>}
         {p.status !== "DRAFT" && p.status !== "CANCELLED" && p.payments.length === 0 && <StatusButton id={id} to="CANCELLED" label={p.stockReceived ? "Cancel (removes the stock again)" : "Cancel purchase"} tone="btn-outline text-burgundy" />}
       </div>
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -65,7 +66,7 @@ export default async function PurchaseDetail({ params, searchParams }: { params:
                 <thead><tr><th>Number</th><th>Date</th><th>Method</th><th>Account</th><th>Reference</th><th className="text-end">Amount</th><th /></tr></thead>
                 <tbody>{p.payments.map((x) => (
                   <tr key={x.id}><td className="font-mono text-xs">{x.number}</td><td className="whitespace-nowrap">{fmtDate(x.date)}</td><td>{METHOD_LABELS[x.method]}</td><td>{x.account?.name ?? "—"}</td><td>{x.reference ?? "—"}</td><td className="text-end font-semibold">{fmtMoney(Number(x.amount))}</td>
-                    <td>{canPay && <form action={deletePaymentAction}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="_back" value={back} /><button className="text-xs text-burgundy underline">Delete</button></form>}</td></tr>
+                    <td>{canPay && <form action={deletePaymentAction}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="_back" value={back} /><ConfirmButton message="Delete this payment? The invoice or purchase balance goes back up." className="text-xs text-burgundy underline">Delete</ConfirmButton></form>}</td></tr>
                 ))}</tbody>
               </table></div>
             )}

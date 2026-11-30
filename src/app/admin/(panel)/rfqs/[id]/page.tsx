@@ -9,6 +9,8 @@ import { can } from "@/lib/permissions";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { ContactLinks, StatusForm, Timeline } from "@/components/admin/StatusForm";
 import { PageHeader, Panel, StatusBadge, fmtDate, fmtQty } from "@/components/admin/ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteRfq } from "../../../actions/records";
 
 export const metadata = { title: "Quotation request" };
 
@@ -55,6 +57,10 @@ export default async function RfqDetail({ params, searchParams }: { params: Prom
           )}
           <Panel title="Online sheet"><SheetStatus id={rfq.id} syncedAt={rfq.sheetSyncedAt} error={rfq.sheetError} action={resendRfqToSheet} /></Panel>
         </div>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-sm text-muted">Delete this quotation request and its timeline, e.g. spam or a duplicate.</p>
+        <DeleteForm action={deleteRfq} id={rfq.id} back={`/admin/rfqs/${rfq.id}`} what={`quotation request ${rfq.reference}`} label="Delete" variant="button" />
       </div>
     </>
   );

@@ -10,6 +10,8 @@ import { localePath } from "@/lib/seo";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { ContactLinks, StatusForm, Timeline } from "@/components/admin/StatusForm";
 import { PageHeader, Panel, StatusBadge, fmtDate, fmtMoney, fmtQty } from "@/components/admin/ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteOrder } from "../../../actions/records";
 
 export const metadata = { title: "Order" };
 
@@ -68,6 +70,10 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           )}
           <Panel title="Online sheet"><SheetStatus id={order.id} syncedAt={order.sheetSyncedAt} error={order.sheetError} action={resendOrderToSheet} /></Panel>
         </div>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-sm text-muted">Delete this order, e.g. spam or a duplicate. An order that took stock must be cancelled first.</p>
+        <DeleteForm action={deleteOrder} id={order.id} back={`/admin/orders/${order.id}`} what={`order ${order.reference}`} label="Delete" variant="button" />
       </div>
     </>
   );

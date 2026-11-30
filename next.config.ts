@@ -22,7 +22,7 @@ const config: NextConfig = {
     imageSizes: [128, 256, 384],
     deviceSizes: [640, 960, 1280, 1920],
   },
-  experimental: { serverActions: { bodySizeLimit: "12mb" } },
+  experimental: { serverActions: { bodySizeLimit: "60mb" } },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

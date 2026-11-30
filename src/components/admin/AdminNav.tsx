@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BarChart3, BookOpen, CircleDollarSign, ClipboardList, Factory, FileText, Gauge, History, Landmark, Menu, MessageSquare, Package, Receipt, Settings, ShoppingBag, Tags, Truck, Users, UserCog, Wallet, Warehouse, X } from "lucide-react";
+import { BarChart3, DatabaseBackup, BookOpen, CircleDollarSign, ClipboardList, Factory, FileText, Gauge, History, Landmark, Menu, MessageSquare, Package, Receipt, Settings, ShoppingBag, Tags, Truck, Users, UserCog, Wallet, Warehouse, X } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
 
 type Item = { href: string; label: string; perm: Permission; Icon: typeof Gauge; badge?: "rfqs" | "orders" | "inquiries" | "overdue"; group: string };
@@ -27,6 +27,7 @@ const ITEMS: Item[] = [
   { href: "/admin/users", label: "Users & roles", perm: "users", Icon: UserCog, group: "Admin" },
   { href: "/admin/settings", label: "Settings", perm: "settings", Icon: Settings, group: "Admin" },
   { href: "/admin/audit", label: "Activity log", perm: "users", Icon: History, group: "Admin" },
+  { href: "/admin/backup", label: "Backup & restore", perm: "backup", Icon: DatabaseBackup, group: "Admin" },
 ];
 
 export function AdminNav({ allowed, counts }: { allowed: Permission[]; counts: Record<string, number> }) {

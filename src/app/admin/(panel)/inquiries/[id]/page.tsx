@@ -7,6 +7,8 @@ import { setInquiryStatus } from "../../../actions/workflow";
 import { Flash, type FlashParams } from "@/components/admin/Flash";
 import { ContactLinks } from "@/components/admin/StatusForm";
 import { PageHeader, Panel, StatusBadge, fmtDateTime } from "@/components/admin/ui";
+import { DeleteForm } from "@/components/admin/DeleteForm";
+import { deleteInquiry } from "../../../actions/records";
 
 export const metadata = { title: "Inquiry" };
 
@@ -36,6 +38,10 @@ export default async function InquiryDetail({ params, searchParams }: { params: 
             <button type="submit" className="btn btn-primary w-full">Save</button>
           </form>
         </Panel>
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+        <p className="text-sm text-muted">Delete this inquiry, e.g. spam or a duplicate.</p>
+        <DeleteForm action={deleteInquiry} id={q.id} back={`/admin/inquiries/${q.id}`} what={`inquiry ${q.reference}`} label="Delete" variant="button" />
       </div>
     </>
   );

@@ -114,6 +114,15 @@ Every admin page and server action checks the role on the server. Changing a use
 - **Numbers:** `ADI-QUO-` quotations, `ADI-INV-` invoices, `ADI-PO-` purchases, `ADI-RCT-` receipts, `ADI-PAY-` payments out, `ADI-EXP-` expenses.
 - The profit figure is a management estimate (sales − purchases − expenses in the period). It isn't a substitute for formal accounts.
 
+### Backup & restore (admin → Backup & restore, Super admin only)
+- **Automatic:** a copy of the whole database is saved every day (made by the keep-awake ping) and the last 14 are kept.
+- **By hand:** *Save copy* before big changes; *Download backup* to keep a file on your computer or Google Drive (add *with uploaded photos* for images).
+- **Restore:** from a saved copy or a downloaded file. Type RESTORE to confirm. Everything is replaced in one step (nothing changes if it fails), and a copy of the data from just before is saved, so a restore can be undone.
+- Copies saved in the system live in the same database: download one regularly so you also have a copy outside it.
+
+### Deleting records
+Every delete asks for confirmation. Records that other records depend on are protected: a customer with invoices or orders, a supplier with purchases or an account with payments can't be deleted (untick *Active* instead); a website order that took stock must be cancelled first; a user who has worked on records is deactivated instead of deleted, so their name stays on the history.
+
 ### Editing the website without code
 - **Products, categories, images, specifications, translations, SEO:** Admin → Products / Categories.
 - **Availability, stock, prices:** Admin → Inventory & pricing.

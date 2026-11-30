@@ -10,6 +10,7 @@ import { PaymentForm } from "@/components/admin/PaymentForm";
 import { PeriodPicker } from "@/components/admin/PeriodPicker";
 import { Empty, PageHeader, Pager, Panel, fmtDate, fmtMoney, pageNum } from "@/components/admin/ui";
 import { Stat } from "@/components/admin/finance-ui";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const metadata = { title: "Payments" };
 const PER = 50;
@@ -59,7 +60,7 @@ export default async function Payments({ searchParams }: { searchParams: FlashPa
                   <td>{METHOD_LABELS[p.method]}</td><td>{p.account?.name ?? "—"}</td>
                   <td className="text-end font-semibold text-[#1d5c2d]">{p.direction === "IN" ? fmtMoney(Number(p.amount)) : ""}</td>
                   <td className="text-end font-semibold">{p.direction === "OUT" ? fmtMoney(Number(p.amount)) : ""}</td>
-                  <td><form action={deletePaymentAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="_back" value={back} /><button className="text-xs text-burgundy underline">Delete</button></form></td>
+                  <td><form action={deletePaymentAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="_back" value={back} /><ConfirmButton message="Delete this payment? The invoice or purchase balance goes back up." className="text-xs text-burgundy underline">Delete</ConfirmButton></form></td>
                 </tr>
               ))}</tbody>
             </table></div>
